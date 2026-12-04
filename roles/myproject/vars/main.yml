@@ -1,0 +1,12 @@
+myvar: "Hello from vars/main.yml"
+
+person:
+  first_name: "Mohsen"
+  last_name: "Amani"
+
+user_list:
+  - Mohsen
+  - Arman
+  - Amir
+
+user_list2: ["Esmaeil", "Mehdi", "Sogand"]

@@ -1,0 +1,8 @@
+[myservers]
+192.168.20.51
+192.168.20.52
+
+[myservers:vars]
+ansible_become_pass=qazwsx
+ansible_python_interpreter=/usr/bin/python3.12
+http_port=5000

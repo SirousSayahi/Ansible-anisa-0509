@@ -1,0 +1,252 @@
+---
+- name: ------ Create a directory in /home -----
+  file:
+    path: /home/dir1
+    state: directory
+    owner: devops
+    group: devops
+    mode: 0755
+  tags: create_dir
+
+- name: ------ Create another directory in /home ------
+  file: path=/home/dir2 state=directory owner=devops group=devops mode=0755
+  tags: create_dir
+
+- name: ----- Create a file in /home/dir1 ------
+  file:
+    path: /home/dir1/file1
+    state: touch
+    owner: devops
+    group: devops
+    mode: 0644
+  tags: create_file1
+
+- name: ------ Create a file in /home/dir2 -----
+  file: path=/home/dir2/file2 state=touch owner=devops group=devops mode=0644
+  tags: create_file2
+
+- name: ------ Create a directory in /home -----
+  file:
+    path: /home/dir3
+    state: directory
+    owner: devops
+    group: devops
+    mode: 0755
+  tags: create_dir
+
+- name: ------ set a variable -----
+  set_fact:
+    myvar: "Hello from task/main.yml"
+  tags: set_var
+
+- name: ------ Show myvar ------
+  debug:
+    msg: "{{myvar}}"
+  tags: show_var
+
+
+- name: ------ Show person info -----
+  debug:
+    msg: "First name: {{person.first_name}} , last name: {{person.last_name}}"
+  tags: show_person_info
+
+- name: ------ Show user list ------
+  debug:
+    msg: "{{user_list}}"
+  tags: show_user_list
+
+- name: ------ Show user list2 ------
+  debug:
+    msg: "{{user_list2[0-2]}}"
+  tags: show_user_list2
+
+- name: ------ show node and package_name -----
+  debug:
+    msg: "node: {{node}} and package_name: {{package_name}}"
+  tags: test_extra_vars
+
+- name: ------ Show built-in vars -----
+  debug:
+    msg: "{{ansible_version}}"
+  tags: show_builtin_vars
+
+- name: ------ Show http port -----
+  debug:
+    msg: "Http port: {{http_port}}"
+  tags: show_http_port
+
+- name: ------ command module -----
+  command: df -h
+  args:
+    chdir: /home/dir1
+    creates: /home/dir5
+    removes: /home/dir2
+  register: command_out
+  tags: command_mod
+
+- name: ----- Show command output -----
+  debug:
+    msg: "{{command_out.stdout}}"
+  tags: command_mod
+
+- name: ------ expect module -----
+  expect:
+    command: passwd devops
+    responses:
+      password: "qazwsx"
+  no_log: true
+  tags: expect_mod
+
+- name: ----- copy module ----
+  copy:
+    src: myfile
+    dest: /home/dir1
+    owner: devops
+    group: devops
+    mode: 0644
+    force: yes
+    backup: yes
+  tags: copy_mod
+
+- name: ----- copy module ----
+  copy:
+    src: /home/dir1/myfile
+    dest: /tmp
+    owner: devops
+    group: devops
+    mode: 0644
+    force: yes
+    backup: yes
+    remote_src: yes
+  tags: copy_mod2
+
+- name: ----- Fetch module -----
+  fetch:
+    src: /home/dir1/file1
+    dest: /home/devops/
+    validate_checksum: yes
+    flat: true
+  tags: fetch_mod
+
+- name: ----- Group module -----
+  group:
+    name: mygroup
+    state: present
+  tags: group_mod
+
+- name: ------ Create a user -----
+  user:
+    name: myuser
+    group: mygroup
+    state: present
+    shell: /bin/bash
+    home: /home/myuser
+    password: "qazwsx"
+  tags: user_mod
+
+- name: ------ manage repository on Rocky -----
+  yum_repository:
+    name: epel
+    description: extra Linux packages
+    baseurl: https://download.fedoraproject.org/pub/epel/$releasever/$basearch/
+    gpgcheck: no
+    enabled: yes
+    state: absent
+  tags: yum_repo_mod
+
+- name: ----- Install nginx on Rocky -----
+  yum:
+    name: nginx
+    state: present
+  tags: install_nginx_rocky
+
+- name: ----- Update nginx on Rocky -----
+  yum:
+    name: nginx
+    state: latest
+    update_only: yes
+  tags: update_nginx_rocky
+
+- name: ----- Update all packages on Rocky -----
+  yum:
+    name: '*'
+    state: latest
+    exclude: kernel*
+  tags: update_all_packages_rocky
+
+
+- name: ----- List available packages on Rocky -----
+  yum:
+    list: vim
+  register: yum_list_out
+  tags: yum_list
+
+- name: ------ Show yum list output ------
+  debug:
+    msg: "{{yum_list_out}}"
+  tags: yum_list
+
+- name: ----- Install nginx on Ubuntu -----
+  apt:
+    name: nginx
+    state: present
+  tags: install_nginx_ubuntu
+
+- name: ----- Remove nginx -----
+  apt:
+    name: [nginx, nginx-common]
+    state: absent
+    purge: yes
+  tags: remove_nginx_ubuntu
+
+- name: ----- Remove unsued dependency packages ------
+  apt:
+    autoremove: yes
+  tags: remove_unsued_dependencies
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

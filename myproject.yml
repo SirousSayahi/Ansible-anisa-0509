@@ -1,0 +1,12 @@
+---
+- hosts: myservers
+  vars_files:
+    - var1.yml
+    - var2.yml
+    - var3.yml
+  become: true
+  gather_facts: false
+    #vars:
+    #- myvar: "Hello from myproject.yml"
+  roles:
+    - myproject
