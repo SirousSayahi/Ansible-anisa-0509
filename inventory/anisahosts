@@ -1,9 +1,9 @@
 [ubuntu_servers]
-192.168.20.51
-192.168.20.52
+192.168.20.51 nginx_port=3000
+192.168.20.52 nginx_port=5000
 
 [rocky_servers]
-192.168.20.55
+192.168.20.55 nginx_port=8000
 
 [myservers:children]
 ubuntu_servers

@@ -6,7 +6,7 @@
     - var3.yml
   become: true
   gather_facts: false
-    #vars:
-    #- myvar: "Hello from myproject.yml"
+  vars:
+    myvar: "Hello from myproject.yml"
   roles:
     - myproject

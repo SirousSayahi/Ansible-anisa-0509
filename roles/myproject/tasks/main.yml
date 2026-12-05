@@ -97,6 +97,27 @@
   no_log: true
   tags: expect_mod
 
+- name: ----- script module -----
+  script: myscript.sh
+  args:
+    creates: /home/dir4
+    removes: /home/dir1
+  tags: script_mod
+
+- name: ----- shell module -----
+  shell: ps aux | grep -i ansible
+  register: shell_out
+  tags: shell_mod
+
+- name: ----- Show shell command output ----
+  debug:
+    msg: "{{shell_out}}"
+  tags: shell_mod
+
+- name: ----- Raw module ----
+  raw: echo "Hello Ansible" > /home/raw_output
+  tags: raw_mod
+
 - name: ----- copy module ----
   copy:
     src: myfile
@@ -165,6 +186,8 @@
     name: nginx
     state: latest
     update_only: yes
+    security: yes
+    bugfix: yes
   tags: update_nginx_rocky
 
 - name: ----- Update all packages on Rocky -----
@@ -204,6 +227,71 @@
     autoremove: yes
   tags: remove_unsued_dependencies
 
+- name: ---- Set MySQL root password before installation ----
+  debconf:
+    name: 'mysql-server'
+    question: 'mysql-server/root_password'
+    value: 'mysecret'
+    vtype: 'password'
+  tags: debconf_test
+
+- name: ---- Confirm MySQL root password ----
+  debconf:
+    name: 'mysql-server'
+    question: 'mysql-server/root_password_again'
+    value: 'mysecret'
+    vtype: 'password'
+  tags: debconf_test
+
+- name: ---- Install MySQL server non-interactively -----
+  apt:
+    name: mysql-server
+    state: present
+  tags: debconf_test
+
+- name: ----- Configure nginx on Rocky -----
+  template:
+    src: nginx.conf.j2
+    dest: /etc/nginx/nginx.conf
+    owner: root
+    group: root
+    backup: yes
+  tags: template_mod
+
+- name: ----- Configure nginx on Ubuntu -----
+  template:
+    src: default.j2
+    dest: /etc/nginx/sites-available/default
+    owner: root
+    group: root
+    backup: yes
+  tags: template_mod2
+
+- name: ----- Lineinfile module -----
+  lineinfile:
+    path: /etc/nginx/nginx.conf
+    insertafter: "Hello Anisa"
+      #insertbefore: "        listen       8000;"
+    line: "test"
+    state: present
+  tags: lineinfile_mod
+
+- name: ------ replace module -----
+  replace:
+    path: /etc/nginx/nginx.conf
+    regexp: '        listen       4000;'
+    replace: '        listen       5000;'
+    after: 'user nginx;'
+    before: '        root         /usr/share/nginx/html;'
+    backup: yes
+  tags: replace_mod
+
+- name: ------ Enable and start nginx service ------
+  service:
+    name: nginx
+    enabled: yes
+    state: started
+  tags: service_mod
 
 
 

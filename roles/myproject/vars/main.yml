@@ -10,3 +10,5 @@ user_list:
   - Amir
 
 user_list2: ["Esmaeil", "Mehdi", "Sogand"]
+
+  #nginx_port: "8000"
