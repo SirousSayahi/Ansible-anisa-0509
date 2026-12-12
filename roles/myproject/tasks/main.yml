@@ -293,6 +293,281 @@
     state: started
   tags: service_mod
 
+- name: ------ archive module ------
+  archive:
+    path: /home/dir1/*
+    dest: /tmp/myarch.tar.gz
+    exclude_path:
+      - /home/dir1/file2
+      - /home/dir1/file4
+  tags: archive_mod
+
+- name: ----- unarchive module -----
+  unarchive:
+    src: test.tar.gz
+    dest: /home/dir2
+    exclude:
+      - file2
+  tags: unarchive_mod
+
+- name: ----- unarchive module -----
+  unarchive:
+    src: /tmp/test.tar.gz
+    dest: /home/dir2
+    exclude:
+      - file2
+    remote_src: yes
+  tags: unarchive_mod2
+
+- name: ------ wait for port nginx port ----
+  wait_for:
+    #host: 192.168.20.51
+    port: '{{nginx_port}}'
+    delay: 5
+    state: started
+    timeout: 10
+  tags: wait_for_port
+
+- name: ----- ignore errors -----
+  command: /bin/false
+  ignore_errors: yes
+  tags: ignore_error_test
+
+- name: ----- Show a message -----
+  debug:
+    msg: "Hello Ansible"
+  tags: ignore_error_test
+
+- name: ----- reboot machines -----
+  shell: 'sleep 1 && reboot'
+  async: 1
+  poll: 0
+  ignore_errors: yes
+  tags: reboot_machines
+
+- name: ----- wait for connection -----
+  wait_for_connection:
+    timeout: 100
+    delay: 5
+    sleep: 5
+  tags: reboot_machines
+
+- name: ----- Show a message -----
+  debug:
+    msg: "After reboot"
+  tags: reboot_machines
+
+- name: ------ Reboot machines -----
+  reboot:
+    reboot_timeout: 60
+  tags: reboot_machines2
+
+- name: ------ Mattermost module ----
+  mattermost:
+    url: http://192.168.20.60
+    api_key: fnkh4jxs3pyd88rgikkykhtu5o
+    text: 'This is a test from {{ ansible_hostname }} :)'
+    channel: ansiblenotif
+    username: anisa
+  tags: mattermost_mod
+
+- name: ----- Install git -----
+  apt:
+    name: git
+    state: present
+  tags: git_mod
+
+- name: ----- git module ------
+  git:
+    repo: 'https://github.com/SirousSayahi/Ansible-anisa-0509.git'
+    dest: /home/myansible
+  tags: git_mod
+
+- name: ----- get url module -----
+  get_url:
+    url: http://ftp.anisa.co.ir/Course/LPIC-2/named.conf
+    dest: /home
+    mode: 0644
+    timeout: 30
+  tags: get_url_mod
+
+- name: ----- set time zone ----
+  timezone:
+    name: Asia/Tehran
+  tags: timezone
+
+- name: ----- Set ntp server -----
+  template:
+    src: timesyncd.conf.j2
+    dest: /etc/systemd/timesyncd.conf
+  tags: set_ntp
+
+- name: ------ restart timesyncd service -----
+  service:
+    name: systemd-timesyncd
+    state: restarted
+  tags: set_ntp
+
+- name: ----- Install chrony on Rocky -----
+  yum:
+    name: chrony
+    state: present
+  tags: chrony
+
+- name: ----- Configure chrony -----
+  template:
+    src: chrony.conf.j2
+    dest: /etc/chrony.conf 
+    backup: yes
+  tags: chrony
+
+- name: ----- chrony service -----
+  service:
+    name: chronyd
+    state: restarted
+  tags: chrony
+
+- name: ----- Install rsync -----
+  apt:
+    name: rsync
+    state: present
+    update_cache: true
+  tags: install_rsync
+
+- name: ----- synchronize module -----
+  synchronize:
+    src: /home/devops/testdir
+    dest: /home/mydir
+    rsync_path: "sudo -u devops rsync"
+  tags: rsync
+
+- name: ------ Install iptables ------
+  apt:
+    name: iptables
+    state: present
+  tags: install_iptables
+
+- name: ------ Block port 3000 on host-1 from host-2--------
+  iptables:
+    chain: INPUT
+    source: 192.168.20.52 # host-2
+    protocol: tcp
+    destination_port: 3000
+    jump: DROP
+    action: insert
+    state: absent
+  tags: iptables_mod
+
+- name: ------ redirect port 80 to 3000 ----
+  iptables:
+    table: nat
+    chain: PREROUTING
+    in_interface: ens34
+    protocol: tcp
+    match: tcp
+    destination_port: 80
+    jump: REDIRECT
+    to_ports: 3000
+    comment: Redirect port 80 to 3000
+    state: absent
+  tags: redirect_port
+
+- name: ----- Install firewalld -----
+  yum:
+    name: firewalld
+    state: present
+  tags: install_firewalld
+
+- name: ----- Allow port 80 on firewalld -----
+  firewalld:
+    port: 80/tcp
+    permanent: yes
+    zone: public
+    state: enabled
+    immediate: true
+  tags: firewalld_mod
+
+- name: ----- Install ufw on ubuntu -----
+  apt:
+    name: ufw
+    state: present
+    update_cache: yes
+  tags: install_ufw
+
+- name: ------ Enable and start ufw service -----
+  service:
+    name: ufw
+    enabled: yes
+    state: started
+  tags: enable_start_ufw
+
+- name: ------ Enable ufw and allow everything -----
+  ufw:
+    state: enabled
+    policy: allow
+  tags: enable_ufw
+
+- name: ------ Deny ssh port -----
+  ufw:
+    rule: deny
+    port: ssh
+    src: 192.168.20.52 # host-2
+    delete: yes
+  tags: deny_port_ssh
+
+- name: ----- Deny port 3000 -----
+  ufw:
+    rule: deny
+    port: 3000
+    proto: tcp
+    src: 192.168.20.52 # host-2
+    comment: Deny port 3000 from host-2
+    delete: yes
+  tags: deny_port_3000
+
+- name: ----- Allow range port -----
+  ufw:
+    rule: allow
+    port: 3000:3100
+      #src: 192.168.20.52 # host-2
+    proto: tcp
+  tags: allow_range_port
+
+- name: ----- Set mysql root password -----
+  debconf:
+    name: 'mysql-server'
+    question: 'mysql-server/root_password'
+    value: '12345'
+    vtype: 'password'
+  tags: install_mariadb
+
+- name: ----- Confirm mysql root password -----
+  debconf:
+    name: 'mysql-server'
+    question: 'mysql-server/root_password_again'
+    value: '12345'
+    vtype: 'password'
+  tags: install_mariadb
+
+- name: ------ Install mariadb -----
+  apt:
+    name: mariadb-server
+    state: present
+    update_cache: yes
+  tags: install_mariadb
+
+- name: ----- Enable and start mariadb -----
+  service:
+    name: mariadb
+    state: started
+    enabled: yes
+  tags: install_mariadb
+
+- name: ------ Install mysql-python -----
+  apt:
+    name: python3-pymysql
+    state: present
+  tags: install_pymysql
 
 
 
